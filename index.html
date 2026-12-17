@@ -43,6 +43,18 @@
     off.style.display = 'none'; sp.classList.remove('done');
     f.src = APP;
   };
+  // Remembers the login on this phone. The app inside asks for it on open, saves it after a good login,
+  // and clears it on Log out. It stays in this phone's own storage and is never sent anywhere else.
+  const KEY = '3pd-budget-login';
+  addEventListener('message', e => {
+    const m = e.data;
+    if (!/^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/.test(e.origin) || !m || m.app !== '3pd-budget') return;
+    try {
+      if (m.type === 'save' && typeof m.code === 'string' && m.code.length < 100) localStorage.setItem(KEY, m.code);
+      else if (m.type === 'clear') localStorage.removeItem(KEY);
+      else if (m.type === 'get') e.source.postMessage({ app: '3pd-budget', type: 'code', code: localStorage.getItem(KEY) || '' }, e.origin);
+    } catch (x) {}
+  });
   f.addEventListener('load', () => { if (f.src) setTimeout(() => sp.classList.add('done'), 400); });
   document.getElementById('retry').addEventListener('click', start);
   addEventListener('online', () => { if (off.style.display === 'flex') start(); });
